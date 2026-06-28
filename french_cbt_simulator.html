@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>French Language CBT – Basic Communication Skills</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --accent: #4f8ef7;
+    --accent2: #a78bfa;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --text: #e8eaf0;
+    --muted: #8890a8;
+    --flag: #f59e0b;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── HEADER ── */
+  header {
+    width: 100%;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; flex-direction: column; gap: 2px; }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--text); }
+  .header-sub { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  #timer {
+    font-size: 1.1rem; font-weight: 700; color: var(--accent);
+    background: rgba(79,142,247,0.12); padding: 6px 14px; border-radius: 8px;
+    font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  }
+  #timer.danger { color: var(--wrong); background: rgba(239,68,68,0.12); }
+  .q-counter { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── SCREENS ── */
+  .screen { display: none; width: 100%; max-width: 720px; padding: 32px 20px; }
+  .screen.active { display: block; }
+
+  /* ── START SCREEN ── */
+  .start-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 36px; text-align: center;
+  }
+  .flag-emoji { font-size: 3rem; margin-bottom: 16px; }
+  .start-card h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 8px; }
+  .start-card p { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.6; }
+  .info-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 32px;
+  }
+  .info-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 10px; text-align: center;
+  }
+  .info-box .val { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+  .info-box .lbl { font-size: 0.7rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 28px; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.18s; font-family: 'Inter', sans-serif;
+  }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+  .btn-primary:hover { background: #3b7de8; transform: translateY(-1px); }
+  .btn-sm { padding: 8px 18px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-outline {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-flag { background: rgba(245,158,11,0.12); color: var(--flag); border: 1px solid rgba(245,158,11,0.3); }
+  .btn-flag.flagged { background: rgba(245,158,11,0.25); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap { width: 100%; height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 24px; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 0.3s; }
+
+  /* ── QUESTION CARD ── */
+  .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin-bottom: 16px; }
+  .q-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .q-num { font-size: 0.75rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .q-text { font-size: 1.05rem; line-height: 1.65; font-weight: 500; }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+  .opt {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--bg); border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 13px 16px; cursor: pointer;
+    transition: all 0.15s; font-size: 0.93rem; text-align: left;
+    color: var(--text);
+  }
+  .opt:hover:not(.locked) { border-color: var(--accent); background: rgba(79,142,247,0.07); }
+  .opt.selected { border-color: var(--accent); background: rgba(79,142,247,0.12); }
+  .opt.correct { border-color: var(--correct); background: rgba(34,197,94,0.1); }
+  .opt.wrong { border-color: var(--wrong); background: rgba(239,68,68,0.1); }
+  .opt-letter {
+    min-width: 28px; height: 28px; border-radius: 6px;
+    background: var(--border); display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.8rem; color: var(--muted);
+  }
+  .opt.selected .opt-letter { background: var(--accent); color: #fff; }
+  .opt.correct .opt-letter { background: var(--correct); color: #fff; }
+  .opt.wrong .opt-letter { background: var(--wrong); color: #fff; }
+
+  /* ── FEEDBACK ── */
+  .feedback { margin-top: 14px; padding: 13px 16px; border-radius: 10px; font-size: 0.88rem; line-height: 1.5; display: none; }
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); color: #86efac; }
+  .feedback.wrong-fb { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+
+  /* ── NAV ── */
+  .q-nav { display: flex; gap: 10px; margin-top: 8px; }
+  .q-nav .btn { flex: 1; }
+
+  /* ── QUESTION GRID ── */
+  .q-grid-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .q-grid-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 12px; }
+  .q-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .q-dot {
+    width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 600; cursor: pointer; color: var(--muted);
+    transition: all 0.15s;
+  }
+  .q-dot:hover { border-color: var(--accent); color: var(--accent); }
+  .q-dot.answered { background: rgba(79,142,247,0.15); border-color: var(--accent); color: var(--accent); }
+  .q-dot.flagged-dot { border-color: var(--flag); color: var(--flag); }
+  .q-dot.current { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ── SUBMIT BTN ── */
+  .submit-area { margin-top: 4px; }
+  .btn-submit { background: linear-gradient(135deg, #22c55e, #16a34a); color: #fff; width: 100%; font-size: 1rem; padding: 14px; }
+  .btn-submit:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+  /* ── RESULT SCREEN ── */
+  .result-hero { text-align: center; margin-bottom: 32px; }
+  .score-circle {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: conic-gradient(var(--accent) 0deg, var(--accent2) var(--deg), var(--border) var(--deg));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; position: relative;
+  }
+  .score-inner {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: var(--card); display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .score-pct { font-size: 1.6rem; font-weight: 700; }
+  .score-lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.07em; }
+  .result-hero h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 6px; }
+  .result-hero p { color: var(--muted); font-size: 0.88rem; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; }
+  .stat-box .sv { font-size: 1.4rem; font-weight: 700; }
+  .stat-box .sl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; margin-top: 4px; }
+  .sv.green { color: var(--correct); }
+  .sv.red { color: var(--wrong); }
+  .sv.yellow { color: var(--flag); }
+
+  /* ── REVIEW ── */
+  .review-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 12px; }
+  .review-q { font-size: 0.93rem; font-weight: 500; margin-bottom: 10px; }
+  .review-badge { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 5px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .badge-correct { background: rgba(34,197,94,0.15); color: var(--correct); }
+  .badge-wrong { background: rgba(239,68,68,0.15); color: var(--wrong); }
+  .badge-skip { background: rgba(245,158,11,0.15); color: var(--flag); }
+  .review-ans { font-size: 0.82rem; color: var(--muted); }
+  .review-ans span { color: var(--text); font-weight: 500; }
+
+  .result-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .result-actions .btn { flex: 1; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 999;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px 24px; width: 100%; max-width: 360px; text-align: center;
+  }
+  .modal-box h3 { font-size: 1.1rem; margin-bottom: 10px; }
+  .modal-box p { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btns .btn { flex: 1; }
+
+  @media (max-width: 500px) {
+    .info-grid, .stats-row { grid-template-columns: 1fr 1fr; }
+    .q-card { padding: 20px 16px; }
+    header { padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <span class="header-title">🇫🇷 French CBT</span>
+    <span class="header-sub">Basic Communication Skills</span>
+  </div>
+  <div class="header-right">
+    <span class="q-counter" id="headerCounter"></span>
+    <div id="timer">30:00</div>
+  </div>
+</header>
+
+<!-- START SCREEN -->
+<div class="screen active" id="startScreen">
+  <div class="start-card">
+    <div class="flag-emoji">🇫🇷</div>
+    <h1>French Language CBT</h1>
+    <p>Basic Communication Skills — test your knowledge of French vocabulary, greetings, and everyday expressions.</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="val">30</div><div class="lbl">Questions</div></div>
+      <div class="info-box"><div class="val">30</div><div class="lbl">Minutes</div></div>
+      <div class="info-box"><div class="val">4</div><div class="lbl">Options each</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="startExam()">▶ Start Exam</button>
+  </div>
+</div>
+
+<!-- EXAM SCREEN -->
+<div class="screen" id="examScreen">
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+
+  <div class="q-card">
+    <div class="q-meta">
+      <span class="q-num" id="qNum">Question 1 of 30</span>
+      <button class="btn btn-sm btn-flag" id="flagBtn" onclick="toggleFlag()">🚩 Flag</button>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optionsContainer"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <div class="q-nav">
+    <button class="btn btn-sm btn-outline" onclick="navigate(-1)">← Prev</button>
+    <button class="btn btn-sm btn-outline" onclick="navigate(1)">Next →</button>
+  </div>
+
+  <div class="q-grid-wrap" style="margin-top:16px;">
+    <div class="q-grid-label">Question Navigator</div>
+    <div class="q-grid" id="qGrid"></div>
+  </div>
+
+  <div class="submit-area">
+    <button class="btn btn-submit" onclick="confirmSubmit()">✔ Submit Exam</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="resultScreen">
+  <div class="result-hero">
+    <div class="score-circle" id="scoreCircle">
+      <div class="score-inner">
+        <span class="score-pct" id="scorePct"></span>
+        <span class="score-lbl">Score</span>
+      </div>
+    </div>
+    <h2 id="resultTitle"></h2>
+    <p id="resultSub"></p>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="sv green" id="rCorrect"></div><div class="sl">Correct</div></div>
+    <div class="stat-box"><div class="sv red" id="rWrong"></div><div class="sl">Wrong</div></div>
+    <div class="stat-box"><div class="sv yellow" id="rSkipped"></div><div class="sl">Skipped</div></div>
+  </div>
+
+  <div id="reviewList"></div>
+
+  <div class="result-actions">
+    <button class="btn btn-outline" onclick="restartExam()">↩ Restart</button>
+    <button class="btn btn-primary" onclick="scrollTo(0,0)">↑ Top</button>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h3>Submit Exam?</h3>
+    <p id="modalMsg">Are you sure you want to submit?</p>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-submit" onclick="doSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  { q: "What is the French word for 'book'?", opts: ["Livre","Cahier","Crayon","Table"], ans: 0 },
+  { q: "Which of the following means 'Good morning' in French?", opts: ["Bonsoir","Salut","Bonjour","Bonne nuit"], ans: 2 },
+  { q: "'Merci' means:", opts: ["Hello","Please","Goodbye","Thank you"], ans: 3 },
+  { q: "'Comment allez-vous?' means:", opts: ["What is your name?","How are you?","Where do you live?","How old are you?"], ans: 1 },
+  { q: "Choose the French word for 'pen':", opts: ["Stylo","Cahier","Bureau","Livre"], ans: 0 },
+  { q: "'Je m'appelle Paul' means:", opts: ["I am called Paul","My name is Peter","I live in Paris","I am a teacher"], ans: 0 },
+  { q: "'Bonne nuit' is used to say:", opts: ["Good night","Good morning","Hello","See you soon"], ans: 0 },
+  { q: "The French for 'window' is:", opts: ["Porte","Fenêtre","Mur","Plafond"], ans: 1 },
+  { q: "'S'il vous plaît' means:", opts: ["Excuse me","Please","You're welcome","Thank you"], ans: 1 },
+  { q: "Choose the correct French greeting for the afternoon:", opts: ["Bonjour","Bonsoir","Bonne nuit","Salut"], ans: 1 },
+  { q: "Which of the following is a French farewell?", opts: ["Salut","À bientôt","Merci","Bienvenue"], ans: 1 },
+  { q: "'Je suis étudiant' means:", opts: ["I am tired","I am happy","I am a student","I am working"], ans: 2 },
+  { q: "'Comment tu t'appelles?' means:", opts: ["How old are you?","Where do you live?","What is your name?","What are you doing?"], ans: 2 },
+  { q: "What does 'Oui' mean?", opts: ["No","Yes","Maybe","Hello"], ans: 1 },
+  { q: "'Non' means:", opts: ["Yes","No","Not sure","Okay"], ans: 1 },
+  { q: "The French for 'chair' is:", opts: ["Chaise","Bureau","Porte","Table"], ans: 0 },
+  { q: "'Où habites-tu?' means:", opts: ["How are you?","Where do you live?","What is your name?","What is your age?"], ans: 1 },
+  { q: "'Âge' means:", opts: ["Name","Age","School","Country"], ans: 1 },
+  { q: "Choose the French word for 'bag':", opts: ["Sac","Chaise","Livre","Plume"], ans: 0 },
+  { q: "What is 'I am fine' in French?", opts: ["Je suis bien","Ça va bien","Tu es gentil","Je m'appelle bien"], ans: 1 },
+  { q: "'Frère Jacques' is a:", opts: ["Poem","Person","Song","City"], ans: 2 },
+  { q: "Choose a French scientific word for 'energy':", opts: ["Force","Energie","Nature","Matière"], ans: 1 },
+  { q: "Which of the following is related to science in French?", opts: ["Chimie","Histoire","Poésie","Géographie"], ans: 0 },
+  { q: "The French word 'laboratoire' means:", opts: ["Lab","Library","Class","Teacher"], ans: 0 },
+  { q: "Translate to French: 'Water'", opts: ["Feu","Air","Terre","Eau"], ans: 3 },
+  { q: "'Feu' means:", opts: ["Earth","Fire","Water","Light"], ans: 1 },
+  { q: "How do you say 'table' in French?", opts: ["Chaise","Table","Bureau","Plume"], ans: 1 },
+  { q: "Choose the French name for 'door':", opts: ["Mur","Fenêtre","Porte","Sol"], ans: 2 },
+  { q: "The French for 'student' is:", opts: ["Étudiant","Professeur","Livre","Cahier"], ans: 0 },
+  { q: "Which of these is a French greeting?", opts: ["Merci","Comment?","Salut","Nom"], ans: 2 },
+];
+
+const TOTAL = QUESTIONS.length;
+const DURATION = 30 * 60;
+let userAnswers = new Array(TOTAL).fill(null);
+let flagged = new Array(TOTAL).fill(false);
+let current = 0;
+let timerInterval = null;
+let timeLeft = DURATION;
+let examStarted = false;
+let submitted = false;
+
+const LABELS = ['A','B','C','D'];
+
+function startExam() {
+  examStarted = true;
+  document.getElementById('startScreen').classList.remove('active');
+  document.getElementById('examScreen').classList.add('active');
+  buildGrid();
+  loadQuestion(0);
+  startTimer();
+}
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2,'0');
+  const s = (timeLeft % 60).toString().padStart(2,'0');
+  const el = document.getElementById('timer');
+  el.textContent = `${m}:${s}`;
+  el.className = timeLeft <= 120 ? 'danger' : '';
+}
+
+function buildGrid() {
+  const g = document.getElementById('qGrid');
+  g.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'q-dot';
+    d.textContent = i + 1;
+    d.id = `dot-${i}`;
+    d.onclick = () => loadQuestion(i);
+    g.appendChild(d);
+  }
+}
+
+function updateGrid() {
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.getElementById(`dot-${i}`);
+    d.className = 'q-dot';
+    if (i === current) d.classList.add('current');
+    else if (userAnswers[i] !== null) d.classList.add('answered');
+    if (flagged[i]) d.classList.add('flagged-dot');
+  }
+}
+
+function loadQuestion(idx) {
+  current = idx;
+  const qData = QUESTIONS[idx];
+  document.getElementById('qNum').textContent = `Question ${idx+1} of ${TOTAL}`;
+  document.getElementById('headerCounter').textContent = `${idx+1}/${TOTAL}`;
+  document.getElementById('qText').textContent = qData.q;
+  document.getElementById('progressFill').style.width = `${((idx+1)/TOTAL)*100}%`;
+
+  // Flag button
+  const fb = document.getElementById('flagBtn');
+  fb.className = `btn btn-sm btn-flag${flagged[idx] ? ' flagged' : ''}`;
+  fb.textContent = flagged[idx] ? '🚩 Flagged' : '🚩 Flag';
+
+  // Options
+  const oc = document.getElementById('optionsContainer');
+  oc.innerHTML = '';
+  qData.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LABELS[i]}</span><span>${opt}</span>`;
+    if (submitted) {
+      btn.classList.add('locked');
+      if (i === qData.ans) btn.classList.add('correct');
+      else if (i === userAnswers[idx]) btn.classList.add('wrong');
+    } else {
+      if (userAnswers[idx] === i) btn.classList.add('selected');
+      btn.onclick = () => selectAnswer(i);
+    }
+    oc.appendChild(btn);
+  });
+
+  // Feedback (after submit)
+  const feedEl = document.getElementById('feedback');
+  feedEl.className = 'feedback';
+  feedEl.textContent = '';
+  if (submitted) {
+    if (userAnswers[idx] === null) {
+      feedEl.className = 'feedback show wrong-fb';
+      feedEl.textContent = `⚠ Skipped. Correct answer: ${LABELS[qData.ans]}. ${qData.opts[qData.ans]}`;
+    } else if (userAnswers[idx] === qData.ans) {
+      feedEl.className = 'feedback show correct-fb';
+      feedEl.textContent = `✔ Correct! ${qData.opts[qData.ans]} is right.`;
+    } else {
+      feedEl.className = 'feedback show wrong-fb';
+      feedEl.textContent = `✘ Wrong. You chose ${LABELS[userAnswers[idx]]}. Correct: ${LABELS[qData.ans]}. ${qData.opts[qData.ans]}`;
+    }
+  }
+
+  updateGrid();
+}
+
+function selectAnswer(i) {
+  if (submitted) return;
+  userAnswers[current] = i;
+  loadQuestion(current);
+}
+
+function toggleFlag() {
+  flagged[current] = !flagged[current];
+  loadQuestion(current);
+}
+
+function navigate(dir) {
+  const next = current + dir;
+  if (next >= 0 && next < TOTAL) loadQuestion(next);
+}
+
+function confirmSubmit() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const unanswered = TOTAL - answered;
+  const msg = unanswered > 0
+    ? `You have ${unanswered} unanswered question(s). Submit anyway?`
+    : 'All questions answered. Ready to submit?';
+  document.getElementById('modalMsg').textContent = msg;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+}
+
+function doSubmit() {
+  closeModal();
+  submitExam();
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  submitted = true;
+  showResults();
+}
+
+function showResults() {
+  document.getElementById('examScreen').classList.remove('active');
+  document.getElementById('resultScreen').classList.add('active');
+
+  let correct = 0, wrong = 0, skipped = 0;
+  QUESTIONS.forEach((q, i) => {
+    if (userAnswers[i] === null) skipped++;
+    else if (userAnswers[i] === q.ans) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / TOTAL) * 100);
+  const deg = (pct / 100) * 360;
+  document.getElementById('scoreCircle').style.setProperty('--deg', `${deg}deg`);
+  document.getElementById('scorePct').textContent = `${pct}%`;
+  document.getElementById('rCorrect').textContent = correct;
+  document.getElementById('rWrong').textContent = wrong;
+  document.getElementById('rSkipped').textContent = skipped;
+
+  let grade, sub;
+  if (pct >= 70) { grade = '🎉 Excellent!'; sub = 'Très bien! You passed with flying colours.'; }
+  else if (pct >= 50) { grade = '👍 Good Effort'; sub = 'Pas mal! You passed — keep practising.'; }
+  else { grade = '📚 Keep Studying'; sub = 'Don\'t give up — review the questions and try again.'; }
+  document.getElementById('resultTitle').textContent = grade;
+  document.getElementById('resultSub').textContent = sub;
+
+  // Review list
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    const ua = userAnswers[i];
+    let status = ua === null ? 'skip' : (ua === q.ans ? 'correct' : 'wrong');
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    const badge = status === 'correct' ? '<span class="review-badge badge-correct">✔ Correct</span>'
+      : status === 'wrong' ? '<span class="review-badge badge-wrong">✘ Wrong</span>'
+      : '<span class="review-badge badge-skip">— Skipped</span>';
+    const yourAns = ua !== null ? `${LABELS[ua]}. ${q.opts[ua]}` : '—';
+    const correctAns = `${LABELS[q.ans]}. ${q.opts[q.ans]}`;
+    div.innerHTML = `
+      ${badge}
+      <div class="review-q">Q${i+1}. ${q.q}</div>
+      <div class="review-ans">Your answer: <span>${yourAns}</span></div>
+      ${status !== 'correct' ? `<div class="review-ans">Correct answer: <span style="color:var(--correct)">${correctAns}</span></div>` : ''}
+    `;
+    rl.appendChild(div);
+  });
+
+  window.scrollTo(0,0);
+}
+
+function restartExam() {
+  userAnswers = new Array(TOTAL).fill(null);
+  flagged = new Array(TOTAL).fill(false);
+  current = 0;
+  submitted = false;
+  timeLeft = DURATION;
+  clearInterval(timerInterval);
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('examScreen').classList.add('active');
+  buildGrid();
+  loadQuestion(0);
+  startTimer();
+}
+</script>
+</body>
+</html>
